@@ -27,6 +27,19 @@ DEBUG = True
 
 ALLOWED_HOSTS = []
 
+# pagination setting 
+REST_FRAMEWORK ={
+    "DEFAULT_SCHEMA_CLASS": "drf_spectacular.openapi.AutoSchema",
+    "DEFAULT_PAGINATION_CLASS" : "rest_framework.pagination.PageNumberPagination",
+    "PAGE_SIZE" : 10,
+}
+
+# Added for API documentation
+SPECTACULAR_SETTINGS = {
+    "TITLE": "MAS Collection API",
+    "DESCRIPTION": "REST API for Categories and Products in MAS Collection",
+    "VERSION": "1.0.0",
+}
 
 # Application definition
 
@@ -37,6 +50,8 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "rest_framework",
+    "drf_spectacular",
     "home",
 ]
 
@@ -121,3 +136,7 @@ STATIC_URL = "static/"
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
+
+#------ Added for the media 
+MEDIA_URL = "/media/"
+MEDIA_ROOT = BASE_DIR / "media"

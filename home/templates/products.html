@@ -3,7 +3,7 @@
 <html lang="en">
 	<head>
 		<meta charset="utf-8">
-		<title>Bootstrap E-commerce Templates</title>
+		<title>{% if active_category %}{{ active_category.name }} - {% endif %}MAS Collection</title>
 		<meta name="viewport" content="width=device-width, initial-scale=1.0">
 		<meta name="description" content="">
 		<!--[if ie]><meta content='IE=8' http-equiv='X-UA-Compatible'/><![endif]-->
@@ -31,8 +31,8 @@
 		<div id="top-bar" class="container">
 			<div class="row">
 				<div class="span4">
-					<form method="POST" class="search_form">
-						<input type="text" class="input-block-level search-query" placeholder="eg. T-shirt">
+					<form method="GET" action="{% url 'products' %}" class="search_form">
+						<input type="text" name="q" value="{{ search_query|default:'' }}" class="input-block-level search-query" placeholder="eg. T-shirt">
 					</form>
 				</div>
 				<div class="span8">
@@ -54,24 +54,12 @@
 					<a href="index.html" class="logo pull-left"><img src="{% static 'themes/images/logo.png' %}" class="site_logo" alt=""></a>
 					<nav id="menu" class="pull-right">
 						<ul>
-							<li><a href="./products.html">Woman</a>					
-								<ul>
-									<li><a href="./products.html">Lacinia nibh</a></li>									
-									<li><a href="./products.html">Eget molestie</a></li>
-									<li><a href="./products.html">Varius purus</a></li>									
-								</ul>
-							</li>															
-							<li><a href="./products.html">Man</a></li>			
-							<li><a href="./products.html">Sport</a>
-								<ul>									
-									<li><a href="./products.html">Gifts and Tech</a></li>
-									<li><a href="./products.html">Ties and Hats</a></li>
-									<li><a href="./products.html">Cold Weather</a></li>
-								</ul>
-							</li>							
-							<li><a href="./products.html">Hangbag</a></li>
-							<li><a href="./products.html">Best Seller</a></li>
-							<li><a href="./products.html">Top Seller</a></li>
+							<li><a href="{% url 'products' %}">All Products</a></li>
+							{% for cat in categories %}
+								<li>
+									<a href="{% url 'products' %}?category={{ cat.slug }}">{{ cat.name }}</a>
+								</li>
+							{% endfor %}
 						</ul>
 					</nav>
 				</div>
@@ -79,52 +67,68 @@
 
 			<section class="header_text sub">
 				<img class="pageBanner" src="{% static 'themes/images/pageBanner.png' %}" alt="New products">
-				<h4><span>New products</span></h4>
+				<h4>
+					<span>
+						{% if active_category %}
+							{{ active_category.name }}
+						{% elif search_query %}
+							Search: "{{ search_query }}"
+						{% else %}
+							New products
+						{% endif %}
+					</span>
+				</h4>
 			</section>
 
 			<section class="main-content">
 				<div class="row">						
 					<div class="span9">								
 						<ul class="thumbnails listing-products">
-							<li class="span3">
-								<div class="product-box">
-									<span class="sale_tag"></span>												
-									<a href="product_detail.html"><img alt="" src="{% static 'themes/images/ladies/9.jpg' %}"></a><br/>
-									<a href="product_detail.html" class="title">Fusce id molestie massa</a><br/>
-									<a href="#" class="category">Phasellus consequat</a>
-									<p class="price">$341</p>
-								</div>
-							</li>
-							<!-- Repeat other products similarly, replacing images with {% static '...' %} -->
+							{% for product in products %}
+								<li class="span3">
+									<div class="product-box">
+										{% if product.stock <= 5 %}
+											<span class="sale_tag"></span>
+										{% endif %}
+										<a href="{% url 'product_detail' product.pk %}">
+											<img alt="{{ product.name }}" src="{% static 'themes/images/ladies/9.jpg' %}">
+										</a><br/>
+										<a href="{% url 'product_detail' product.pk %}" class="title">{{ product.name }}</a><br/>
+										<a href="{% url 'products' %}?category={{ product.category.slug }}" class="category">{{ product.category.name }}</a>
+										<p class="price">₹{{ product.price }}</p>
+									</div>
+								</li>
+							{% empty %}
+								<li class="span9">
+									<p>No products found.</p>
+								</li>
+							{% endfor %}
 						</ul>								
 						<hr>
-						<div class="pagination pagination-small pagination-centered">
-							<ul>
-								<li><a href="#">Prev</a></li>
-								<li class="active"><a href="#">1</a></li>
-								<li><a href="#">2</a></li>
-								<li><a href="#">3</a></li>
-								<li><a href="#">4</a></li>
-								<li><a href="#">Next</a></li>
-							</ul>
-						</div>
 					</div>
 
 					<div class="span3 col">
 						<div class="block">	
 							<ul class="nav nav-list">
-								<li class="nav-header">SUB CATEGORIES</li>
-								<li><a href="products.html">Nullam semper elementum</a></li>
-								<li class="active"><a href="products.html">Phasellus ultricies</a></li>
-								<!-- ... -->
+								<li class="nav-header">CATEGORIES</li>
+								<li class="{% if not active_category %}active{% endif %}">
+									<a href="{% url 'products' %}">All</a>
+								</li>
+								{% for cat in categories %}
+									<li class="{% if active_category and active_category.pk == cat.pk %}active{% endif %}">
+										<a href="{% url 'products' %}?category={{ cat.slug }}">
+											{{ cat.name }} ({{ cat.product_count }})
+										</a>
+									</li>
+								{% endfor %}
 							</ul>
 							<br/>
 							<ul class="nav nav-list below">
 								<li class="nav-header">MANUFACTURES</li>
-								<li><a href="products.html">Adidas</a></li>
-								<li><a href="products.html">Nike</a></li>
-								<li><a href="products.html">Dunlop</a></li>
-								<li><a href="products.html">Yamaha</a></li>
+								<li><a href="{% url 'products' %}">Adidas</a></li>
+								<li><a href="{% url 'products' %}">Nike</a></li>
+								<li><a href="{% url 'products' %}">Dunlop</a></li>
+								<li><a href="{% url 'products' %}">Yamaha</a></li>
 							</ul>
 						</div>
 
@@ -144,9 +148,9 @@
 												<div class="product-box">
 													<span class="sale_tag"></span>												
 													<img alt="" src="{% static 'themes/images/ladies/1.jpg' %}"><br/>
-													<a href="product_detail.html" class="title">Fusce id molestie massa</a><br/>
-													<a href="#" class="category">Suspendisse aliquet</a>
-													<p class="price">$261</p>
+													<a href="{% url 'products' %}" class="title">Fusce id molestie massa</a><br/>
+													<a href="{% url 'products' %}" class="category">Suspendisse aliquet</a>
+													<p class="price">₹261</p>
 												</div>
 											</li>
 										</ul>
@@ -156,9 +160,9 @@
 											<li class="span3">
 												<div class="product-box">												
 													<img alt="" src="{% static 'themes/images/ladies/2.jpg' %}"><br/>
-													<a href="product_detail.html" class="title">Tempor sem sodales</a><br/>
-													<a href="#" class="category">Urna nec lectus mollis</a>
-													<p class="price">$134</p>
+													<a href="{% url 'products' %}" class="title">Tempor sem sodales</a><br/>
+													<a href="{% url 'products' %}" class="category">Urna nec lectus mollis</a>
+													<p class="price">₹134</p>
 												</div>
 											</li>
 										</ul>
@@ -171,22 +175,22 @@
 							<h4 class="title"><strong>Best</strong> Seller</h4>								
 							<ul class="small-product">
 								<li>
-									<a href="#" title="Praesent tempor sem sodales">
+									<a href="{% url 'products' %}" title="Praesent tempor sem sodales">
 										<img src="{% static 'themes/images/ladies/3.jpg' %}" alt="Praesent tempor sem sodales">
 									</a>
-									<a href="#">Praesent tempor sem</a>
+									<a href="{% url 'products' %}">Praesent tempor sem</a>
 								</li>
 								<li>
-									<a href="#" title="Luctus quam ultrices rutrum">
+									<a href="{% url 'products' %}" title="Luctus quam ultrices rutrum">
 										<img src="{% static 'themes/images/ladies/4.jpg' %}" alt="Luctus quam ultrices rutrum">
 									</a>
-									<a href="#">Luctus quam ultrices rutrum</a>
+									<a href="{% url 'products' %}">Luctus quam ultrices rutrum</a>
 								</li>
 								<li>
-									<a href="#" title="Fusce id molestie massa">
+									<a href="{% url 'products' %}" title="Fusce id molestie massa">
 										<img src="{% static 'themes/images/ladies/5.jpg' %}" alt="Fusce id molestie massa">
 									</a>
-									<a href="#">Fusce id molestie massa</a>
+									<a href="{% url 'products' %}">Fusce id molestie massa</a>
 								</li>   
 							</ul>
 						</div>
@@ -217,7 +221,7 @@
 					</div>
 					<div class="span5">
 						<p class="logo"><img src="{% static 'themes/images/logo.png' %}" class="site_logo" alt=""></p>
-						<p>Lorem Ipsum is simply dummy text of the printing and typesetting industry...</p>
+						<p>MAS Collection — curated ethnic and everyday fashion.</p>
 						<br/>
 						<span class="social_icons">
 							<a class="facebook" href="#">Facebook</a>
